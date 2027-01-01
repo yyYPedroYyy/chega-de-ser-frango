@@ -1,12 +1,6 @@
 
-/* ============================================================
-   FRANGÃO — Aplicativo de Academia
-   HTML + CSS + JavaScript puro
-   Dados salvos no localStorage
-   ============================================================ */
 "use strict";
 
-/* ---------- Ficha inicial vazia ---------- */
 const INITIAL_PROFILE = {
   personName: "",
   fichaName: "Minha ficha",
@@ -39,7 +33,6 @@ const PHRASES = [
   "Hoje é dia de subir de nível!"
 ];
 
-/* ---------- Estado ---------- */
 const KEY = "app-de-academia-v1";
 
 function defaultState() {
@@ -59,8 +52,6 @@ try {
   const stored = JSON.parse(localStorage.getItem(KEY));
   state = { ...defaultState(), ...(stored || {}) };
 
-  // Remove automaticamente a ficha antiga do Toguro.
-  // Mantém XP, histórico e recordes.
   if (state.fichaName === "TOGURO 100%") {
     state.fichaName = "Minha ficha";
     state.workouts = [];
@@ -72,60 +63,61 @@ try {
 const save = () =>
   localStorage.setItem(KEY, JSON.stringify(state));
 
-/* ---------- Utilidades ---------- */
-const $ = (s) => document.querySelector(s);
+const $ = (selector) => document.querySelector(selector);
 
-const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
+const esc = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  }[c]));
+  }[char]));
 
-const todayKey = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const todayKey = (date = new Date()) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-const jsDayToFicha = (d = new Date()) =>
-  d.getDay() === 0 ? 7 : d.getDay();
+const jsDayToFicha = (date = new Date()) =>
+  date.getDay() === 0 ? 7 : date.getDay();
 
-function toast(msg) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.hidden = false;
+function toast(message) {
+  const element = $("#toast");
 
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => (t.hidden = true), 3600);
+  element.textContent = message;
+  element.hidden = false;
+
+  clearTimeout(element._timer);
+  element._timer = setTimeout(() => {
+    element.hidden = true;
+  }, 3600);
 }
 
 function levelInfo(xp) {
-  let i = 0;
+  let index = 0;
 
-  LEVELS.forEach(([min], idx) => {
-    if (xp >= min) i = idx;
+  LEVELS.forEach(([min], i) => {
+    if (xp >= min) index = i;
   });
 
-  const next = LEVELS[i + 1];
+  const next = LEVELS[index + 1];
 
   return {
-    level: i + 1,
-    name: LEVELS[i][1],
+    level: index + 1,
+    name: LEVELS[index][1],
     next,
     pct: next
-      ? Math.min(100, ((xp - LEVELS[i][0]) /
-          (next[0] - LEVELS[i][0])) * 100)
+      ? Math.min(100, ((xp - LEVELS[index][0]) /
+          (next[0] - LEVELS[index][0])) * 100)
       : 100
   };
 }
 
-/* ---------- Sequência de treinos ---------- */
 function computeStreak() {
-  const done = new Set(state.history.map((h) => h.date));
+  const done = new Set(state.history.map((item) => item.date));
 
   if (!done.size) return 0;
 
-  const trainingDays = new Set(state.workouts.map((w) => w.day));
+  const trainingDays = new Set(state.workouts.map((workout) => workout.day));
   let streak = 0;
 
   const cursor = new Date();
@@ -152,13 +144,12 @@ function computeStreak() {
 
 const xpOn = (dateKey) =>
   state.history
-    .filter((h) => h.date === dateKey)
-    .reduce((s, h) => s + h.xp, 0);
+    .filter((item) => item.date === dateKey)
+    .reduce((sum, item) => sum + item.xp, 0);
 
 const totalVolume = () =>
-  state.history.reduce((s, h) => s + (h.volume || 0), 0);
+  state.history.reduce((sum, item) => sum + (item.volume || 0), 0);
 
-/* ---------- Conquistas ---------- */
 const ACHIEVEMENTS = [
   {
     icon: "🌱",
@@ -200,9 +191,7 @@ const ACHIEVEMENTS = [
     icon: "🎯",
     name: "Meta Batida",
     desc: "Bata a meta diária de XP",
-    ok: () => state.history.some(
-      (h) => xpOn(h.date) >= state.dailyGoal
-    )
+    ok: () => state.history.some((item) => xpOn(item.date) >= state.dailyGoal)
   },
   {
     icon: "🔁",
@@ -254,9 +243,8 @@ const ACHIEVEMENTS = [
   }
 ];
 
-/* ---------- Início e trilha ---------- */
 function workoutOfDay(day) {
-  return state.workouts.find((w) => w.day === day);
+  return state.workouts.find((workout) => workout.day === day);
 }
 
 function doneThisWeek(day) {
@@ -269,16 +257,16 @@ function doneThisWeek(day) {
   const target = new Date(monday);
   target.setDate(monday.getDate() + day - 1);
 
-  return state.history.some((h) => h.date === todayKey(target));
+  return state.history.some((item) => item.date === todayKey(target));
 }
 
 function renderHome() {
   const streak = computeStreak();
-  const lv = levelInfo(state.xp);
+  const level = levelInfo(state.xp);
 
   $("#streakTop").textContent = streak;
   $("#xpTop").textContent = state.xp;
-  $("#levelTop").textContent = lv.level;
+  $("#levelTop").textContent = level.level;
   $("#fichaNameTop").textContent = state.fichaName;
 
   $("#hello").textContent =
@@ -288,14 +276,13 @@ function renderHome() {
     PHRASES[state.history.length % PHRASES.length];
 
   $("#levelName").textContent =
-    `Nível ${lv.level} · ${lv.name}`;
+    `Nível ${level.level} · ${level.name}`;
 
-  $("#levelNext").textContent = lv.next
-    ? `— faltam ${lv.next[0] - state.xp} XP p/ ${lv.next[1]}`
+  $("#levelNext").textContent = level.next
+    ? `— faltam ${level.next[0] - state.xp} XP p/ ${level.next[1]}`
     : "— nível máximo!";
 
-  $("#levelBar").style.width = lv.pct + "%";
-
+  $("#levelBar").style.width = level.pct + "%";
   $("#dailyGoal").value = state.dailyGoal;
 
   const todayXp = xpOn(todayKey());
@@ -314,14 +301,13 @@ function renderHome() {
       `${DAY_NAMES[today.day]} — ${today.title}`;
 
     $("#todaySummary").textContent =
-      today.exercises.map(
-        (e) => `${e.name} ${e.sets}x${e.reps}`
+      today.exercises.map((exercise) =>
+        `${exercise.name} ${exercise.sets}x${exercise.reps}`
       ).join(" · ");
 
     $("#startToday").disabled = false;
     $("#startToday").textContent = "▶ Começar treino";
     $("#startToday").onclick = () => startWorkout(today);
-
   } else {
     $("#todayTitle").textContent = state.workouts.length
       ? "Dia de descanso 😴"
@@ -340,102 +326,100 @@ function renderHome() {
 
   $("#trail").innerHTML = [1, 2, 3, 4, 5, 6, 7]
     .map((day) => {
-      const w = workoutOfDay(day);
+      const workout = workoutOfDay(day);
       const done = doneThisWeek(day);
       const isToday = day === jsDayToFicha();
 
-      const cls = [
+      const classes = [
         "node",
-        w ? "" : "rest",
+        workout ? "" : "rest",
         done ? "done" : "",
         isToday ? "today-node" : ""
       ].join(" ");
 
-      const icon = done ? "✅" : w ? "🏋️" : "😴";
+      const icon = done ? "✅" : workout ? "🏋️" : "😴";
 
-      return `<div class="${cls}">
-        <button ${w ? `data-start-day="${day}"` : "disabled"}
+      return `<div class="${classes}">
+        <button ${workout ? `data-start-day="${day}"` : "disabled"}
           aria-label="${esc(DAY_NAMES[day])}">${icon}</button>
         <b>${DAY_NAMES[day]}</b>
-        <small>${w ? esc(w.title) : "Descanso"}</small>
+        <small>${workout ? esc(workout.title) : "Descanso"}</small>
       </div>`;
     }).join("");
 
-  document.querySelectorAll("[data-start-day]").forEach((b) => {
-    b.onclick = () =>
-      startWorkout(workoutOfDay(+b.dataset.startDay));
+  document.querySelectorAll("[data-start-day]").forEach((button) => {
+    button.onclick = () =>
+      startWorkout(workoutOfDay(+button.dataset.startDay));
   });
 }
 
-/* ---------- Progresso e conquistas ---------- */
 function renderProgress() {
   $("#statWorkouts").textContent = state.history.length;
   $("#statXp").textContent = state.xp;
   $("#statStreak").textContent = computeStreak();
 
-  const days = [...Array(7)].map((_, i) => {
-    const d = new Date();
-    d.setHours(12, 0, 0, 0);
-    d.setDate(d.getDate() - (6 - i));
+  const days = [...Array(7)].map((_, index) => {
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    date.setDate(date.getDate() - (6 - index));
 
     return {
-      label: DAY_NAMES[jsDayToFicha(d)].slice(0, 3),
-      xp: xpOn(todayKey(d))
+      label: DAY_NAMES[jsDayToFicha(date)].slice(0, 3),
+      xp: xpOn(todayKey(date))
     };
   });
 
-  const max = Math.max(10, ...days.map((d) => d.xp));
+  const max = Math.max(10, ...days.map((day) => day.xp));
 
-  $("#weekChart").innerHTML = days.map((d) =>
+  $("#weekChart").innerHTML = days.map((day) =>
     `<div class="col">
-      <b>${d.xp || ""}</b>
-      <i style="height:${(d.xp / max) * 78}%"></i>
-      <small>${d.label}</small>
+      <b>${day.xp || ""}</b>
+      <i style="height:${(day.xp / max) * 78}%"></i>
+      <small>${day.label}</small>
     </div>`
   ).join("");
 
-  const rec = Object.entries(state.records)
+  const records = Object.entries(state.records)
     .sort((a, b) => b[1] - a[1]);
 
-  $("#records").innerHTML = rec.length
-    ? rec.map(([n, kg]) =>
-        `<li><span>${esc(n)}</span><b>${kg} kg</b></li>`
+  $("#records").innerHTML = records.length
+    ? records.map(([name, kg]) =>
+        `<li><span>${esc(name)}</span><b>${kg} kg</b></li>`
       ).join("")
     : `<li class="muted">Nenhum recorde ainda — conclua um treino registrando as cargas.</li>`;
 
   $("#history").innerHTML = state.history.length
-    ? [...state.history].reverse().slice(0, 30).map((h) =>
+    ? [...state.history].reverse().slice(0, 30).map((item) =>
         `<li>
-          <span>${esc(h.title)}<br>
+          <span>${esc(item.title)}<br>
             <span class="muted">
-              ${h.date.split("-").reverse().join("/")} ·
-              volume ${Math.round(h.volume || 0)} kg
+              ${item.date.split("-").reverse().join("/")} ·
+              volume ${Math.round(item.volume || 0)} kg
             </span>
           </span>
-          <b>+${h.xp} XP</b>
+          <b>+${item.xp} XP</b>
         </li>`
       ).join("")
     : `<li class="muted">Nenhum treino concluído ainda.</li>`;
 }
 
 function renderAchievements() {
-  const unlocked = ACHIEVEMENTS.filter((a) => a.ok()).length;
+  const unlocked = ACHIEVEMENTS.filter((achievement) => achievement.ok()).length;
 
   $("#achSummary").textContent =
     `${unlocked} de ${ACHIEVEMENTS.length} conquistas desbloqueadas`;
 
-  $("#achievements").innerHTML = ACHIEVEMENTS.map((a) => {
-    const ok = a.ok();
+  $("#achievements").innerHTML = ACHIEVEMENTS.map((achievement) => {
+    const ok = achievement.ok();
 
     return `<div class="ach ${ok ? "" : "locked"}">
-      <div class="icon">${ok ? a.icon : "🔒"}</div>
-      <b>${a.name}</b>
-      <p>${a.desc}</p>
+      <div class="icon">${ok ? achievement.icon : "🔒"}</div>
+      <b>${achievement.name}</b>
+      <p>${achievement.desc}</p>
     </div>`;
   }).join("");
 }
 
-/* ---------- Treino guiado ---------- */
 let session = null;
 let restTimer = null;
 
@@ -447,11 +431,11 @@ function startWorkout(workout) {
   session = {
     workout,
     index: 0,
-    results: workout.exercises.map((e) => ({
-      name: e.name,
-      sets: Array.from({ length: e.sets }, () => ({
-        kg: state.lastLoads[e.name] ?? "",
-        reps: /^\d+$/.test(e.reps) ? e.reps : "",
+    results: workout.exercises.map((exercise) => ({
+      name: exercise.name,
+      sets: Array.from({ length: exercise.sets }, () => ({
+        kg: state.lastLoads[exercise.name] ?? "",
+        reps: /^\d+$/.test(exercise.reps) ? exercise.reps : "",
         done: false
       }))
     }))
@@ -463,57 +447,59 @@ function startWorkout(workout) {
 
 function renderExercise() {
   const { workout, index, results } = session;
-  const ex = workout.exercises[index];
-  const res = results[index];
+  const exercise = workout.exercises[index];
+  const result = results[index];
 
   $("#wTitle").textContent = workout.title;
-
   $("#wStep").textContent =
     `Exercício ${index + 1} de ${workout.exercises.length}`;
 
   $("#wBar").style.width =
     (index / workout.exercises.length) * 100 + "%";
 
-  $("#wExercise").textContent = ex.name;
+  $("#wExercise").textContent = exercise.name;
 
   $("#wTarget").textContent =
-    `Meta: ${ex.sets} séries × ${ex.reps} repetições`;
+    `Meta: ${exercise.sets} séries × ${exercise.reps} repetições`;
 
-  $("#wSets").innerHTML = res.sets.map((s, i) => `
+  $("#wSets").innerHTML = result.sets.map((set, index) => `
     <div class="set-row">
-      <b>${i + 1}ª</b>
+      <b>${index + 1}ª</b>
       <input type="number" inputmode="decimal" min="0" step="0.5"
-        placeholder="kg" value="${esc(s.kg)}"
-        data-kg="${i}" aria-label="Carga em kg">
+        placeholder="kg" value="${esc(set.kg)}"
+        data-kg="${index}" aria-label="Carga em kg">
 
       <input type="number" inputmode="numeric" min="0"
-        placeholder="reps" value="${esc(s.reps)}"
-        data-reps="${i}" aria-label="Repetições">
+        placeholder="reps" value="${esc(set.reps)}"
+        data-reps="${index}" aria-label="Repetições">
 
-      <button class="set-check ${s.done ? "done" : ""}"
-        data-check="${i}" aria-label="Marcar série feita">
-        ${s.done ? "✅" : "○"}
+      <button class="set-check ${set.done ? "done" : ""}"
+        data-check="${index}" aria-label="Marcar série feita">
+        ${set.done ? "✅" : "○"}
       </button>
     </div>
   `).join("");
 
-  document.querySelectorAll("[data-kg]").forEach((el) => {
-    el.oninput = () =>
-      (res.sets[+el.dataset.kg].kg = el.value);
+  document.querySelectorAll("[data-kg]").forEach((element) => {
+    element.oninput = () => {
+      result.sets[+element.dataset.kg].kg = element.value;
+    };
   });
 
-  document.querySelectorAll("[data-reps]").forEach((el) => {
-    el.oninput = () =>
-      (res.sets[+el.dataset.reps].reps = el.value);
+  document.querySelectorAll("[data-reps]").forEach((element) => {
+    element.oninput = () => {
+      result.sets[+element.dataset.reps].reps = element.value;
+    };
   });
 
-  document.querySelectorAll("[data-check]").forEach((el) => {
-    el.onclick = () => {
-      const s = res.sets[+el.dataset.check];
-      s.done = !s.done;
+  document.querySelectorAll("[data-check]").forEach((element) => {
+    element.onclick = () => {
+      const set = result.sets[+element.dataset.check];
+      set.done = !set.done;
+
       renderExercise();
 
-      if (s.done) startRest(60);
+      if (set.done) startRest(60);
     };
   });
 
@@ -523,10 +509,10 @@ function renderExercise() {
       : "Próximo exercício →";
 }
 
-function startRest(sec) {
+function startRest(seconds) {
   stopRest();
 
-  let left = sec;
+  let left = seconds;
 
   const show = () => {
     $("#restTime").textContent =
@@ -552,7 +538,8 @@ function stopRest() {
 
 function finishWorkout() {
   const before = new Set(
-    ACHIEVEMENTS.filter((a) => a.ok()).map((a) => a.name)
+    ACHIEVEMENTS.filter((achievement) => achievement.ok())
+      .map((achievement) => achievement.name)
   );
 
   const levelBefore = levelInfo(state.xp).level;
@@ -560,22 +547,22 @@ function finishWorkout() {
   let doneSets = 0;
   let volume = 0;
 
-  session.results.forEach((r) => {
-    r.sets.forEach((s) => {
-      if (!s.done) return;
+  session.results.forEach((result) => {
+    result.sets.forEach((set) => {
+      if (!set.done) return;
 
       doneSets++;
 
-      const kg = parseFloat(s.kg) || 0;
-      const reps = parseInt(s.reps) || 0;
+      const kg = parseFloat(set.kg) || 0;
+      const reps = parseInt(set.reps) || 0;
 
       volume += kg * reps;
 
       if (kg > 0) {
-        state.lastLoads[r.name] = kg;
+        state.lastLoads[result.name] = kg;
 
-        if (kg > (state.records[r.name] || 0)) {
-          state.records[r.name] = kg;
+        if (kg > (state.records[result.name] || 0)) {
+          state.records[result.name] = kg;
         }
       }
     });
@@ -604,22 +591,24 @@ function finishWorkout() {
 
   renderAll();
 
-  const newAch = ACHIEVEMENTS.filter(
-    (a) => a.ok() && !before.has(a.name)
+  const newAchievements = ACHIEVEMENTS.filter(
+    (achievement) => achievement.ok() && !before.has(achievement.name)
   );
 
-  let msg =
+  let message =
     `🎉 Treino concluído! +${xp} XP · 🔥 ${computeStreak()} dia(s) de sequência`;
 
-  if (levelInfo(state.xp).level > levelBefore) {
-    msg += ` · ⬆️ Nível ${levelInfo(state.xp).level}: ${levelInfo(state.xp).name}!`;
+  const newLevel = levelInfo(state.xp);
+
+  if (newLevel.level > levelBefore) {
+    message += ` · ⬆️ Nível ${newLevel.level}: ${newLevel.name}!`;
   }
 
-  if (newAch.length) {
-    msg += ` · 🏅 Nova conquista: ${newAch.map((a) => a.name).join(", ")}`;
+  if (newAchievements.length) {
+    message += ` · 🏅 Nova conquista: ${newAchievements.map((achievement) => achievement.name).join(", ")}`;
   }
 
-  toast(msg);
+  toast(message);
 }
 
 $("#nextExercise").onclick = () => {
@@ -640,56 +629,55 @@ $("#closeWorkout").onclick = () => {
   }
 };
 
-document.querySelectorAll(".rest-btn").forEach((b) => {
-  b.onclick = () => startRest(+b.dataset.sec);
+document.querySelectorAll(".rest-btn").forEach((button) => {
+  button.onclick = () => startRest(+button.dataset.sec);
 });
 
 $("#restStop").onclick = stopRest;
 
-/* ---------- Editor de ficha ---------- */
 function renderFicha() {
   $("#personName").value = state.personName;
   $("#fichaName").value = state.fichaName;
 
   $("#fichaEditor").innerHTML = state.workouts.length
-    ? state.workouts.map((w, wi) => `
+    ? state.workouts.map((workout, wi) => `
       <div class="card workout-edit">
         <div class="row between">
-          <h2>${esc(w.title)}</h2>
+          <h2>${esc(workout.title)}</h2>
           <button class="btn ghost" data-del-workout="${wi}">
             🗑 Excluir treino
           </button>
         </div>
 
         <label>Nome do treino
-          <input type="text" value="${esc(w.title)}"
+          <input type="text" value="${esc(workout.title)}"
             data-w-title="${wi}">
         </label>
 
         <label>Dia da semana
           <select data-w-day="${wi}">
-            ${[1,2,3,4,5,6,7].map((d) =>
-              `<option value="${d}" ${d === w.day ? "selected" : ""}>
-                ${DAY_NAMES[d]}
+            ${[1, 2, 3, 4, 5, 6, 7].map((day) =>
+              `<option value="${day}" ${day === workout.day ? "selected" : ""}>
+                ${DAY_NAMES[day]}
               </option>`
             ).join("")}
           </select>
         </label>
 
-        ${w.exercises.map((e, ei) => `
+        ${workout.exercises.map((exercise, ei) => `
           <div class="ex-row">
             <label>Exercício
-              <input type="text" value="${esc(e.name)}"
+              <input type="text" value="${esc(exercise.name)}"
                 data-ex-name="${wi}:${ei}">
             </label>
 
             <label>Séries
               <input type="number" min="1" max="10"
-                value="${e.sets}" data-ex-sets="${wi}:${ei}">
+                value="${exercise.sets}" data-ex-sets="${wi}:${ei}">
             </label>
 
             <label>Reps
-              <input type="text" value="${esc(e.reps)}"
+              <input type="text" value="${esc(exercise.reps)}"
                 data-ex-reps="${wi}:${ei}" placeholder="12 ou Falha">
             </label>
 
@@ -698,7 +686,7 @@ function renderFicha() {
           </div>
         `).join("")}
 
-        ${w.exercises.length
+        ${workout.exercises.length
           ? ""
           : '<p class="muted">Nenhum exercício cadastrado neste treino ainda.</p>'}
 
@@ -712,48 +700,49 @@ function renderFicha() {
         para criar sua ficha.
       </p>`;
 
-  const bind = (sel, fn) => {
-    document.querySelectorAll(sel).forEach((el) => {
-      el.onchange = () => {
-        fn(el);
+  const bind = (selector, callback) => {
+    document.querySelectorAll(selector).forEach((element) => {
+      element.onchange = () => {
+        callback(element);
         save();
         renderHome();
       };
     });
   };
 
-  bind("[data-w-title]", (el) => {
-    state.workouts[+el.dataset.wTitle].title =
-      el.value.trim() || "Treino";
+  bind("[data-w-title]", (element) => {
+    state.workouts[+element.dataset.wTitle].title =
+      element.value.trim() || "Treino";
   });
 
-  bind("[data-w-day]", (el) => {
-    state.workouts[+el.dataset.wDay].day = +el.value;
+  bind("[data-w-day]", (element) => {
+    state.workouts[+element.dataset.wDay].day = +element.value;
   });
 
-  bind("[data-ex-name]", (el) => {
-    const [wi, ei] = el.dataset.exName.split(":").map(Number);
+  bind("[data-ex-name]", (element) => {
+    const [wi, ei] = element.dataset.exName.split(":").map(Number);
+
     state.workouts[wi].exercises[ei].name =
-      el.value.trim() || "Exercício";
+      element.value.trim() || "Exercício";
   });
 
-  bind("[data-ex-sets]", (el) => {
-    const [wi, ei] = el.dataset.exSets.split(":").map(Number);
+  bind("[data-ex-sets]", (element) => {
+    const [wi, ei] = element.dataset.exSets.split(":").map(Number);
 
     state.workouts[wi].exercises[ei].sets =
-      Math.max(1, Math.min(10, parseInt(el.value) || 1));
+      Math.max(1, Math.min(10, parseInt(element.value) || 1));
   });
 
-  bind("[data-ex-reps]", (el) => {
-    const [wi, ei] = el.dataset.exReps.split(":").map(Number);
+  bind("[data-ex-reps]", (element) => {
+    const [wi, ei] = element.dataset.exReps.split(":").map(Number);
 
     state.workouts[wi].exercises[ei].reps =
-      el.value.trim() || "12";
+      element.value.trim() || "12";
   });
 
-  document.querySelectorAll("[data-add-ex]").forEach((b) => {
-    b.onclick = () => {
-      state.workouts[+b.dataset.addEx].exercises.push({
+  document.querySelectorAll("[data-add-ex]").forEach((button) => {
+    button.onclick = () => {
+      state.workouts[+button.dataset.addEx].exercises.push({
         name: "Novo exercício",
         sets: 3,
         reps: "12"
@@ -764,9 +753,9 @@ function renderFicha() {
     };
   });
 
-  document.querySelectorAll("[data-del-ex]").forEach((b) => {
-    b.onclick = () => {
-      const [wi, ei] = b.dataset.delEx.split(":").map(Number);
+  document.querySelectorAll("[data-del-ex]").forEach((button) => {
+    button.onclick = () => {
+      const [wi, ei] = button.dataset.delEx.split(":").map(Number);
 
       state.workouts[wi].exercises.splice(ei, 1);
 
@@ -776,11 +765,11 @@ function renderFicha() {
     };
   });
 
-  document.querySelectorAll("[data-del-workout]").forEach((b) => {
-    b.onclick = () => {
+  document.querySelectorAll("[data-del-workout]").forEach((button) => {
+    button.onclick = () => {
       if (!confirm("Excluir este treino da ficha?")) return;
 
-      state.workouts.splice(+b.dataset.delWorkout, 1);
+      state.workouts.splice(+button.dataset.delWorkout, 1);
 
       save();
       renderFicha();
@@ -789,7 +778,6 @@ function renderFicha() {
   });
 }
 
-/* ---------- Botões da ficha ---------- */
 $("#saveNames").onclick = () => {
   state.personName = $("#personName").value.trim() || "Campeão";
   state.fichaName = $("#fichaName").value.trim() || "Minha ficha";
@@ -800,10 +788,10 @@ $("#saveNames").onclick = () => {
 };
 
 $("#addWorkout").onclick = () => {
-  const usedDays = new Set(state.workouts.map((w) => w.day));
+  const usedDays = new Set(state.workouts.map((workout) => workout.day));
 
   const nextDay =
-    [1, 2, 3, 4, 5, 6, 7].find((d) => !usedDays.has(d)) || 1;
+    [1, 2, 3, 4, 5, 6, 7].find((day) => !usedDays.has(day)) || 1;
 
   state.workouts.push({
     day: nextDay,
@@ -819,9 +807,9 @@ $("#addWorkout").onclick = () => {
 };
 
 $("#newFicha").onclick = () => {
-  if (!confirm(
-    "Montar uma ficha nova do zero? O progresso será mantido."
-  )) return;
+  if (!confirm("Montar uma ficha nova do zero? O progresso será mantido.")) {
+    return;
+  }
 
   state.fichaName = "Minha ficha";
   state.workouts = [];
@@ -832,11 +820,10 @@ $("#newFicha").onclick = () => {
   toast("📋 Ficha limpa! Adicione seus treinos.");
 };
 
-/* Botão antigo do Toguro agora limpa a ficha */
 $("#resetToguro").onclick = () => {
-  if (!confirm(
-    "Apagar todos os treinos cadastrados? O XP e o histórico serão mantidos."
-  )) return;
+  if (!confirm("Apagar todos os treinos cadastrados? O XP e o histórico serão mantidos.")) {
+    return;
+  }
 
   state.fichaName = "Minha ficha";
   state.workouts = [];
@@ -848,9 +835,9 @@ $("#resetToguro").onclick = () => {
 };
 
 $("#resetProgress").onclick = () => {
-  if (!confirm(
-    "Zerar XP, histórico, recordes e conquistas? A ficha continua."
-  )) return;
+  if (!confirm("Zerar XP, histórico, recordes e conquistas? A ficha continua.")) {
+    return;
+  }
 
   state.xp = 0;
   state.history = [];
@@ -863,7 +850,6 @@ $("#resetProgress").onclick = () => {
   toast("Progresso zerado. Nível 1, bora recomeçar!");
 };
 
-/* ---------- Exportar e importar ficha ---------- */
 $("#exportFicha").onclick = () => {
   const data = {
     personName: state.personName,
@@ -871,26 +857,30 @@ $("#exportFicha").onclick = () => {
     workouts: state.workouts
   };
 
-  const a = document.createElement("a");
-
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], {
-      type: "application/json"
-    })
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: "application/json" }
   );
 
-  a.download = "ficha-de-treino.json";
-  a.click();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
 
-  URL.revokeObjectURL(a.href);
+  link.href = url;
+  link.download = "ficha-de-treino.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
 };
 
-$("#importFicha").onchange = async (ev) => {
+$("#importFicha").onchange = async (event) => {
   try {
-    const data = JSON.parse(await ev.target.files[0].text());
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const data = JSON.parse(await file.text());
 
     if (!Array.isArray(data.workouts)) {
-      throw new Error("formato inválido");
+      throw new Error("Formato inválido");
     }
 
     state.personName = data.personName || state.personName;
@@ -905,38 +895,33 @@ $("#importFicha").onchange = async (ev) => {
     toast("⚠️ Arquivo inválido — importe um JSON exportado pelo app.");
   }
 
-  ev.target.value = "";
+  event.target.value = "";
 };
 
-/* ---------- Navegação ---------- */
-document.querySelectorAll(".bottom-nav button").forEach((b) => {
-  b.onclick = () => {
-    document.querySelectorAll(".bottom-nav button")
-      .forEach((x) => x.classList.toggle("active", x === b));
+document.querySelectorAll(".bottom-nav button").forEach((button) => {
+  button.onclick = () => {
+    document.querySelectorAll(".bottom-nav button").forEach((item) => {
+      item.classList.toggle("active", item === button);
+    });
 
-    document.querySelectorAll(".tab")
-      .forEach((t) =>
-        t.classList.toggle(
-          "active",
-          t.id === "tab-" + b.dataset.tab
-        )
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.classList.toggle(
+        "active",
+        tab.id === "tab-" + button.dataset.tab
       );
+    });
 
     renderAll();
   };
 });
 
-$("#dailyGoal").onchange = (ev) => {
-  state.dailyGoal = Math.max(
-    10,
-    parseInt(ev.target.value) || 100
-  );
+$("#dailyGoal").onchange = (event) => {
+  state.dailyGoal = Math.max(10, parseInt(event.target.value) || 100);
 
   save();
   renderHome();
 };
 
-/* ---------- Renderização geral ---------- */
 function renderAll() {
   renderHome();
   renderProgress();
@@ -946,8 +931,6 @@ function renderAll() {
 
 renderAll();
 
-/* ---------- PWA ---------- */
-if ("serviceWorker" in navigator &&
-    location.protocol.startsWith("http")) {
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
