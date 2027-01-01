@@ -1,18 +1,25 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050b1a">
-<title>App de Academia — Toguro 100%</title>
+<meta name="theme-color" content="#171717">
+<title>Frangão — Treine e Evolua</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+
 <header class="topbar">
-  <div class="brand"><span class="mascot" aria-hidden="true">🏋️😎</span>
-    <div><strong id="appTitle">App de Academia</strong><small id="fichaNameTop">TOGURO 100%</small></div>
+  <div class="brand">
+    <img src="icon.png" class="mascot" alt="Frangão">
+    <div>
+      <strong id="appTitle">Frangão</strong>
+      <small id="fichaNameTop">SUA JORNADA FITNESS</small>
+    </div>
   </div>
+
   <div class="stats-top">
     <span title="Sequência de dias">🔥 <b id="streakTop">0</b></span>
     <span title="XP total">⭐ <b id="xpTop">0</b></span>
@@ -21,22 +28,34 @@
 </header>
 
 <main>
+
   <!-- INÍCIO / TRILHA -->
   <section id="tab-home" class="tab active">
+
     <div class="card hero">
-      <div class="mascot-big">🏋️😎</div>
+      <img src="icon.png" class="mascot-big" alt="Frangão mascote">
+
       <div>
         <h1 id="hello">Bora treinar!</h1>
         <p id="mascotPhrase" class="muted">Sem desculpa hoje, campeão.</p>
-        <p class="level-line"><b id="levelName">Nível 1 · Iniciante</b>
-          <span id="levelNext" class="muted"></span></p>
+
+        <p class="level-line">
+          <b id="levelName">Nível 1 · Iniciante</b>
+          <span id="levelNext" class="muted"></span>
+        </p>
+
         <div class="bar"><i id="levelBar"></i></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="row between"><h2>Meta diária de XP</h2>
-        <label class="goal-edit"><input id="dailyGoal" type="number" min="10" step="10"> XP</label></div>
+      <div class="row between">
+        <h2>Meta diária de XP</h2>
+        <label class="goal-edit">
+          <input id="dailyGoal" type="number" min="10" step="10"> XP
+        </label>
+      </div>
+
       <div class="bar gold"><i id="dailyBar"></i></div>
       <p id="dailyText" class="muted"></p>
     </div>
@@ -50,19 +69,33 @@
 
     <h2 class="section-title">Trilha da semana</h2>
     <div id="trail" class="trail"></div>
+
   </section>
 
   <!-- PROGRESSO -->
   <section id="tab-progress" class="tab">
     <h1>Progresso</h1>
+
     <div class="grid3">
       <div class="card stat"><b id="statWorkouts">0</b><span>treinos</span></div>
       <div class="card stat"><b id="statXp">0</b><span>XP total</span></div>
       <div class="card stat"><b id="statStreak">0</b><span>dias 🔥</span></div>
     </div>
-    <div class="card"><h2>XP nos últimos 7 dias</h2><div id="weekChart" class="chart"></div></div>
-    <div class="card"><h2>Recordes de carga</h2><ul id="records" class="list"></ul></div>
-    <div class="card"><h2>Histórico</h2><ul id="history" class="list"></ul></div>
+
+    <div class="card">
+      <h2>XP nos últimos 7 dias</h2>
+      <div id="weekChart" class="chart"></div>
+    </div>
+
+    <div class="card">
+      <h2>Recordes de carga</h2>
+      <ul id="records" class="list"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Histórico</h2>
+      <ul id="history" class="list"></ul>
+    </div>
   </section>
 
   <!-- CONQUISTAS -->
@@ -75,44 +108,79 @@
   <!-- FICHA -->
   <section id="tab-ficha" class="tab">
     <h1>Ficha</h1>
-    <p class="muted">Edite os treinos ou monte a ficha de outra pessoa.
-      Tudo fica salvo neste aparelho (localStorage).</p>
+
+    <p class="muted">
+      Edite os treinos ou monte a ficha de outra pessoa.
+      Tudo fica salvo neste aparelho (localStorage).
+    </p>
+
     <div class="card">
-      <label>Nome da pessoa<input id="personName" type="text"></label>
-      <label>Nome da ficha<input id="fichaName" type="text"></label>
+      <label>
+        Nome da pessoa
+        <input id="personName" type="text">
+      </label>
+
+      <label>
+        Nome da ficha
+        <input id="fichaName" type="text">
+      </label>
+
       <div class="row wrap">
         <button id="saveNames" class="btn primary">Salvar nomes</button>
         <button id="newFicha" class="btn">Nova ficha do zero</button>
         <button id="resetToguro" class="btn">Voltar p/ Toguro 100%</button>
       </div>
     </div>
+
     <div id="fichaEditor"></div>
+
     <button id="addWorkout" class="btn primary big">+ Adicionar treino</button>
+
     <div class="card">
       <h2>Passar a ficha pra outra pessoa</h2>
+
       <div class="row wrap">
         <button id="exportFicha" class="btn">⬇ Exportar ficha (JSON)</button>
-        <label class="btn file-btn">⬆ Importar ficha
-          <input id="importFicha" type="file" accept=".json,application/json" hidden></label>
+
+        <label class="btn file-btn">
+          ⬆ Importar ficha
+          <input id="importFicha" type="file" accept=".json,application/json" hidden>
+        </label>
       </div>
+
       <hr>
-      <button id="resetProgress" class="btn danger">Zerar progresso (XP, histórico e recordes)</button>
+
+      <button id="resetProgress" class="btn danger">
+        Zerar progresso (XP, histórico e recordes)
+      </button>
     </div>
   </section>
+
 </main>
 
 <!-- TREINO GUIADO -->
 <div id="workoutScreen" class="overlay" hidden>
   <div class="sheet">
-    <div class="row between"><h2 id="wTitle">Treino</h2>
-      <button id="closeWorkout" class="btn ghost">✕ Sair</button></div>
+
+    <div class="row between">
+      <h2 id="wTitle">Treino</h2>
+      <button id="closeWorkout" class="btn ghost">✕ Sair</button>
+    </div>
+
     <div class="bar"><i id="wBar"></i></div>
+
     <p id="wStep" class="muted"></p>
     <h3 id="wExercise"></h3>
     <p id="wTarget" class="muted"></p>
+
     <div id="wSets"></div>
+
     <div class="card rest">
-      <div class="row between"><span>⏱ Descanso</span><b id="restTime">01:00</b></div>
+      <div class="row between">
+        <span>⏱ Descanso</span>
+        <b id="restTime">01:00</b>
+      </div>
+
       <div class="row wrap">
         <button class="btn rest-btn" data-sec="60">60s</button>
         <button class="btn rest-btn" data-sec="90">90s</button>
@@ -120,10 +188,15 @@
         <button id="restStop" class="btn ghost">Parar</button>
       </div>
     </div>
-    <button id="nextExercise" class="btn primary big">Próximo exercício →</button>
+
+    <button id="nextExercise" class="btn primary big">
+      Próximo exercício →
+    </button>
+
   </div>
 </div>
 
+<!-- NAVEGAÇÃO -->
 <nav class="bottom-nav">
   <button data-tab="home" class="active">🗺️<span>Início</span></button>
   <button data-tab="progress">📈<span>Progresso</span></button>
@@ -132,6 +205,8 @@
 </nav>
 
 <div id="toast" class="toast" hidden></div>
+
 <script src="js/app.js"></script>
+
 </body>
 </html>
