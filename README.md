@@ -1,64 +1,68 @@
-# App de Academia — código-fonte
+# Frangão — Aplicativo de Academia
 
-App de treino estilo Duolingo, tema preto e azul escuro, com XP,
-sequência de dias (🔥), 10 níveis, 15 conquistas, meta diária,
-progresso, recordes de carga, histórico e aba **Ficha** para editar
-os treinos ou montar a ficha de outra pessoa.
+O Frangão é um aplicativo de treino inspirado no estilo Duolingo, criado para ajudar a acompanhar os treinos e manter a motivação.
 
-Já vem com a ficha **TOGURO 100%**:
+O aplicativo possui tema escuro, sistema de XP, níveis, conquistas e acompanhamento de progresso. Também permite criar e editar fichas de treino, inclusive para outras pessoas.
 
-| Dia | Treino |
-|---|---|
-| Segunda | Superior A — Supino Reto 4x10, Remada Curvada 4x12, Desenvolvimento 4x10, Elevação Lateral 3x15, Rosca Direta 3x12, Tríceps Polia 3x12 |
-| Terça | Inferior A — Agachamento Livre 4x8, Leg Press 45 4x12, Extensora 3x15, Mesa Flexora 4x12, Panturrilha em Pé 4x20 |
-| Quinta | Superior B — Barra Fixa 3x Falha, Supino Inclinado 4x10, Pulley Frente 4x12, Crucifixo Inverso 3x15, Rosca Martelo 3x12, Tríceps Francês 3x12 |
-| Sexta | Inferior B — Levantamento Terra 4x6, Stiff 4x10, Passadas 3x12, Cadeira Adutora 3x15, Panturrilha Sentada 4x20 |
+## Funcionalidades
 
-Quarta, sábado e domingo são descanso (não quebram a sequência).
+- Sistema de XP: ganhe pontos ao completar séries.
+- Sequência de treinos: acompanhe sua consistência com o indicador 🔥.
+- 10 níveis de evolução.
+- 15 conquistas para desbloquear.
+- Meta diária de XP.
+- Histórico de treinos.
+- Recordes de carga por exercício.
+- Gráfico de evolução semanal.
+- Fichas de treino personalizadas.
+- Possibilidade de exportar e importar fichas.
+- Salvamento automático dos dados no aparelho.
 
-## Estrutura
+## Estrutura do projeto
 
-```
+```text
 app-de-academia/
-├── index.html              ← telas do app
-├── css/styles.css          ← visual (preto e azul escuro)
-├── js/app.js               ← toda a lógica + ficha Toguro 100%
-├── manifest.webmanifest    ← vira app instalável (PWA)
-├── sw.js                   ← funcionamento offline
-├── capacitor.config.json   ← configuração p/ gerar o APK
-└── package.json
+├── index.html
+├── css/
+│   └── styles.css
+├── js/
+│   └── app.js
+├── manifest.webmanifest
+├── sw.js
+├── capacitor.config.json
+├── package.json
+└── icon.png
 ```
 
-É HTML, CSS e JavaScript puro — sem biblioteca nenhuma.
-Os dados (XP, histórico, ficha editada) ficam salvos no
-`localStorage` do aparelho/navegador de cada pessoa.
+O projeto utiliza HTML, CSS e JavaScript puro, sem frameworks.
 
-## Abrir no editor de código (VS Code)
+As informações ficam armazenadas no `localStorage` do aparelho, incluindo XP, histórico, recordes e fichas personalizadas.
 
-1. Descompacte o ZIP.
-2. No VS Code: **Arquivo → Abrir Pasta** e escolha `app-de-academia`.
-3. Para testar, o jeito mais simples: clique duas vezes em
-   `index.html` (abre no navegador e já funciona).
-4. Melhor ainda: instale a extensão **Live Server**, clique com o
-   botão direito em `index.html` → **Open with Live Server**.
-   Assim o app recarrega sozinho a cada alteração que você salvar.
+## Abrir e editar no VS Code
 
-Para mudar a ficha inicial direto no código, edite o objeto
-`TOGURO` no começo de `js/app.js`. Para mudar as cores, edite as
-variáveis `--bg`, `--card`, `--blue` etc. no começo de
-`css/styles.css`.
+1. Extraia os arquivos do projeto.
+2. Abra o VS Code.
+3. Vá em **Arquivo → Abrir Pasta** e selecione a pasta `app-de-academia`.
+4. Instale a extensão Live Server.
+5. Clique com o botão direito em `index.html` e escolha **Open with Live Server**.
 
-> Atenção: se você já abriu o app antes, a ficha salva no
-> navegador tem prioridade sobre a do código. Use o botão
-> **Voltar p/ Toguro 100%** na aba Ficha, ou limpe os dados do
-> site no navegador, para ver a ficha nova.
+O aplicativo será aberto no navegador e atualizará automaticamente quando você salvar alterações.
 
-## Gerar o APK (Android) com Capacitor
+### Personalizar o aplicativo
 
-Pré-requisitos: [Node.js](https://nodejs.org) e
-[Android Studio](https://developer.android.com/studio) instalados.
+- Para alterar a ficha de treino, utilize a aba **Ficha** dentro do aplicativo.
+- Para modificar as cores, edite as variáveis no início de `css/styles.css`.
+- Para alterar o funcionamento do aplicativo, edite `js/app.js`.
+- Para mudar o nome do aplicativo, edite `appName` em `capacitor.config.json` e o título no `index.html`.
+- Para trocar o ícone, substitua `icon.png` e atualize os recursos de ícone do Android.
 
-Dentro da pasta do projeto, no terminal:
+## Gerar o APK para Android
+
+O projeto utiliza Capacitor para transformar o aplicativo em um APK Android.
+
+Você precisa ter Node.js e Android Studio instalados caso queira fazer a compilação localmente.
+
+Dentro da pasta do projeto, abra o terminal e execute:
 
 ```bash
 npm install
@@ -67,55 +71,83 @@ npx cap sync android
 npx cap open android
 ```
 
-Isso abre o projeto no Android Studio. Lá dentro:
+O Android Studio será aberto com o projeto.
 
-1. Espere ele terminar de sincronizar (barra de progresso embaixo).
-2. Menu **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
-3. Quando terminar, clique em **locate** na notificação para achar
-   o arquivo `app-debug.apk`.
-4. Passe o APK para o celular e instale (o Android pede permissão
-   para instalar de fonte desconhecida — permita naquela instalação).
+Depois:
 
-Esse APK é de verdade: o app roda dentro dele, funciona offline e
-os dados ficam salvos no celular de cada pessoa.
+1. Aguarde a sincronização terminar.
+2. Acesse **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
+3. Quando a compilação terminar, clique em **locate**.
+4. Localize o arquivo `app-debug.apk`.
+5. Transfira o arquivo para o celular e instale.
 
-Toda vez que alterar o código, rode `npx cap sync android` antes
-de gerar o APK de novo.
+O aplicativo funciona diretamente no Android e mantém os dados salvos no próprio aparelho.
 
-### Trocar nome e ícone do app
+Sempre que modificar os arquivos do aplicativo, execute:
 
-- Nome: campo `appName` em `capacitor.config.json` (e o `<title>`
-  do `index.html`).
-- Identificador único: campo `appId` em `capacitor.config.json`
-  (ex.: `com.pedro.appdeacademia`). Se um dia publicar na Play
-  Store, esse ID não pode mudar depois.
-- Ícone: no Android Studio, clique com o botão direito na pasta
-  `app` → **New → Image Asset** e escolha sua imagem.
+```bash
+npx cap sync android
+```
 
-## Alternativa sem APK: instalar pelo navegador (PWA)
+Antes de gerar uma nova versão do APK.
 
-Publique a pasta em qualquer hospedagem gratuita de sites
-estáticos (GitHub Pages, Netlify, Vercel...), abra o link no
-Chrome do celular e toque em **⋮ → Adicionar à tela inicial**.
-Vira um ícone de app, em tela cheia e offline — sem gerar APK.
+## Gerar APK pelo GitHub Actions
 
-## Como funciona o XP
+Também é possível gerar o APK sem precisar instalar o Android Studio no computador.
 
-- 10 XP por série marcada como feita + 50 XP de bônus ao concluir.
-- Níveis: Iniciante → Aquecendo → Focado → Consistente → Forte →
-  Monstro → Toguro → Toguro 100% → Lenda da Academia → Lenda Viva.
-- A última carga de cada exercício já vem pré-preenchida no
-  próximo treino, e a maior carga vira recorde na aba Progresso.
+O projeto possui um workflow chamado `android-apk.yml`, localizado em:
 
+```text
+.github/workflows/android-apk.yml
+```
 
-## Gerar APK automaticamente (sem instalar Android Studio no computador)
+Para gerar o APK:
 
-O repositório inclui o workflow `.github/workflows/android-apk.yml`. Para usá-lo:
+1. Envie os arquivos do projeto para seu repositório no GitHub.
+2. Acesse a aba **Actions**.
+3. Selecione o workflow **Gerar APK Android**.
+4. Clique em **Run workflow**.
+5. Aguarde a compilação terminar.
+6. Abra a execução concluída e baixe o artefato disponibilizado.
+7. Extraia o arquivo ZIP para encontrar o APK.
 
-1. Crie um repositório no GitHub e envie os arquivos desta pasta para ele.
-2. Abra a aba **Actions** do repositório e permita a execução de workflows, se solicitado.
-3. Selecione **Gerar APK Android** e clique em **Run workflow** (ou envie um commit para `main`/`master`).
-4. Quando a execução terminar, abra a execução e baixe o artefato **app-de-academia-apk-debug**.
-5. Extraia o ZIP baixado; dentro dele estará `app-debug.apk`, pronto para instalação como versão de teste.
+O GitHub configura automaticamente o ambiente de compilação com Node.js, Java e Android SDK.
 
-O workflow configura Node.js, Java e Android SDK na máquina de compilação do GitHub. O APK debug não é assinado para publicação na Play Store.
+O APK gerado é uma versão de teste (debug), adequada para instalação manual, mas não está preparado para publicação na Play Store.
+
+## Instalar sem gerar APK
+
+Outra opção é utilizar o aplicativo como PWA.
+
+Para isso, publique os arquivos em uma hospedagem de sites estáticos, como GitHub Pages, Netlify ou Vercel.
+
+Depois, abra o endereço no Chrome do celular e selecione:
+
+**⋮ → Adicionar à tela inicial**
+
+O Frangão poderá ser instalado como um aplicativo, com ícone próprio e suporte ao funcionamento offline.
+
+## Sistema de XP e evolução
+
+O sistema de pontuação funciona da seguinte maneira:
+
+- 10 XP por série concluída.
+- 50 XP extras ao finalizar um treino.
+- A cada nível alcançado, o usuário avança na jornada de evolução.
+
+Os níveis disponíveis são:
+
+1. Iniciante
+2. Aquecendo
+3. Focado
+4. Consistente
+5. Forte
+6. Monstro
+7. Toguro
+8. Toguro 100%
+9. Lenda da Academia
+10. Lenda Viva
+
+O aplicativo também guarda a última carga utilizada em cada exercício, facilitando o próximo treino. Quando uma carga maior é registrada, ela pode se tornar um novo recorde.
+
+O objetivo do Frangão é tornar os treinos mais organizados, acompanhar a evolução e ajudar o usuário a manter a consistência.
