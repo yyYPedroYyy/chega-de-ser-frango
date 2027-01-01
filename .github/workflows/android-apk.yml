@@ -34,7 +34,7 @@ jobs:
       - name: Preparar arquivos web
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest sw.js www/
+          cp index.html manifest.webmanifest sw.js icon.png www/
           cp -r js css www/
 
       - name: Criar projeto Android
